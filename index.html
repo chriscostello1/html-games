@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Movement Game - Synonyms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', cursive;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen p {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-family: 'Comic Sans MS', cursive;
+            font-weight: bold;
+        }
+
+        .start-button:hover {
+            transform: scale(1.05);
+        }
+
+        .question-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .animal-display {
+            font-size: 6em;
+            margin: 20px 0;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .animal-name {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-button {
+            background: #f0f0f0;
+            border: 3px solid #667eea;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .option-button:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .option-button.selected {
+            background: #667eea;
+            color: white;
+        }
+
+        .option-button.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option-button.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 20px 0;
+            min-height: 30px;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            color: #4caf50;
+        }
+
+        .feedback.incorrect {
+            color: #f44336;
+        }
+
+        .next-button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive;
+            font-weight: bold;
+            display: none;
+            margin: 0 auto;
+        }
+
+        .next-button.show {
+            display: block;
+        }
+
+        .next-button:hover {
+            background: #45a049;
+        }
+
+        .progress {
+            text-align: center;
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .results-screen {
+            text-align: center;
+        }
+
+        .results-screen h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 3em;
+            color: #4caf50;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .results-message {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .play-again-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .play-again-button:hover {
+            transform: scale(1.05);
+        }
+
+        .word-legend {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .word-legend h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .word-column {
+            display: inline-block;
+            margin-right: 40px;
+            text-align: left;
+        }
+
+        .word-column h4 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .word-list {
+            list-style: none;
+        }
+
+        .word-list li {
+            padding: 5px 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐾 Animal Movement Game 🐾</h1>
+        <p class="subtitle">Learn synonyms for SLOW and FAST!</p>
+
+        <!-- Start Screen -->
+        <div class="game-screen active start-screen" id="startScreen">
+            <p>Welcome to the Animal Movement Game!</p>
+            <p>Watch the animals and choose the word that best describes how they move.</p>
+            <p>Are they moving <strong>SLOWLY</strong> or <strong>QUICKLY</strong>?</p>
+            <p>You'll learn new synonyms for both speeds!</p>
+            <button class="start-button" onclick="startGame()">Start Game!</button>
+
+            <div class="word-legend">
+                <h3>Words You'll Learn:</h3>
+                <div class="word-column">
+                    <h4>🐌 Moving Slowly:</h4>
+                    <ul class="word-list">
+                        <li>✓ Creep</li>
+                        <li>✓ Crawl</li>
+                        <li>✓ Shuffle</li>
+                        <li>✓ Plod</li>
+                    </ul>
+                </div>
+                <div class="word-column">
+                    <h4>⚡ Moving Quickly:</h4>
+                    <ul class="word-list">
+                        <li>✓ Sprint</li>
+                        <li>✓ Dash</li>
+                        <li>✓ Zoom</li>
+                        <li>✓ Scurry</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="game-screen" id="gameScreen">
+            <div class="progress" id="progress"></div>
+            <div class="question-container">
+                <div class="animal-display" id="animalDisplay"></div>
+                <div class="animal-name" id="animalName"></div>
+                <div class="question-text">How does this animal move?</div>
+                <div class="options-grid" id="optionsGrid"></div>
+                <div class="feedback" id="feedback"></div>
+                <button class="next-button" id="nextButton" onclick="nextQuestion()">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="game-screen" id="resultsScreen">
+            <h2>Great Job! 🎉</h2>
+            <div class="score" id="finalScore"></div>
+            <div class="results-message" id="resultsMessage"></div>
+            <button class="play-again-button" onclick="startGame()">Play Again!</button>
+        </div>
+    </div>
+
+    <script>
+        const gameData = [
+            {
+                animal: '🐢',
+                name: 'Tortoise',
+                speed: 'slow',
+                description: 'A tortoise likes to take its time.'
+            },
+            {
+                animal: '🐇',
+                name: 'Rabbit',
+                speed: 'fast',
+                description: 'A rabbit hops very quickly!'
+            },
+            {
+                animal: '🐌',
+                name: 'Snail',
+                speed: 'slow',
+                description: 'A snail moves very slowly.'
+            },
+            {
+                animal: '🦁',
+                name: 'Lion',
+                speed: 'fast',
+                description: 'A lion can run very fast!'
+            },
+            {
+                animal: '🦆',
+                name: 'Duck',
+                speed: 'slow',
+                description: 'A duck waddles slowly.'
+            },
+            {
+                animal: '🐆',
+                name: 'Cheetah',
+                speed: 'fast',
+                description: 'A cheetah is the fastest land animal!'
+            },
+            {
+                animal: '🐛',
+                name: 'Caterpillar',
+                speed: 'slow',
+                description: 'A caterpillar crawls very slowly.'
+            },
+            {
+                animal: '🦅',
+                name: 'Eagle',
+                speed: 'fast',
+                description: 'An eagle zooms through the sky!'
+            },
+            {
+                animal: '🦗',
+                name: 'Cricket',
+                speed: 'fast',
+                description: 'A cricket hops very quickly!'
+            },
+            {
+                animal: '🦥',
+                name: 'Sloth',
+                speed: 'slow',
+                description: 'A sloth moves very, very slowly.'
+            }
+        ];
+
+        const slowWords = ['Creep', 'Crawl', 'Shuffle', 'Plod', 'Amble', 'Waddle'];
+        const fastWords = ['Sprint', 'Dash', 'Zoom', 'Scurry', 'Bolt', 'Zoom'];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function startGame() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            document.getElementById('nextButton').classList.remove('show');
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+
+            const question = gameData[currentQuestion];
+            
+            document.getElementById('progress').textContent = `Question ${currentQuestion + 1} of ${gameData.length}`;
+            document.getElementById('animalDisplay').textContent = question.animal;
+            document.getElementById('animalName').textContent = question.name;
+
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+
+            let options = [];
+            if (question.speed === 'slow') {
+                options = [
+                    { word: slowWords[Math.floor(Math.random() * slowWords.length)], correct: true },
+                    { word: fastWords[Math.floor(Math.random() * fastWords.length)], correct: false }
+                ];
+            } else {
+                options = [
+                    { word: fastWords[Math.floor(Math.random() * fastWords.length)], correct: true },
+                    { word: slowWords[Math.floor(Math.random() * slowWords.length)], correct: false }
+                ];
+            }
+
+            // Shuffle options
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = option.word;
+                button.onclick = () => selectAnswer(button, option.correct);
+                optionsGrid.appendChild(button);
+            });
+        }
+
+        function selectAnswer(button, isCorrect) {
+            if (answered) return;
+            
+            answered = true;
+            const feedback = document.getElementById('feedback');
+            
+            if (isCorrect) {
+                button.classList.add('correct');
+                feedback.textContent = '✓ Correct!';
+                feedback.className = 'feedback correct';
+                score++;
+            } else {
+                button.classList.add('incorrect');
+                feedback.textContent = '✗ Not quite! Try again next time.';
+                feedback.className = 'feedback incorrect';
+            }
+
+            document.getElementById('nextButton').classList.add('show');
+
+            // Disable all buttons
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.disabled = true;
+            });
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < gameData.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+
+            const percentage = Math.round((score / gameData.length) * 100);
+            document.getElementById('finalScore').textContent = `${score} out of ${gameData.length}`;
+
+            let message = '';
+            if (percentage === 100) {
+                message = 'Perfect! You\'re a word champion! 🏆';
+            } else if (percentage >= 80) {
+                message = 'Excellent work! You\'re a word superstar! ⭐';
+            } else if (percentage >= 60) {
+                message = 'Good job! Keep learning! 📚';
+            } else {
+                message = 'Nice try! Play again to improve! 💪';
+            }
+
+            document.getElementById('resultsMessage').textContent = message;
+        }
+
+        // Load first question on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Game starts on click
+        });
+    </script>
+</body>
+</html>
